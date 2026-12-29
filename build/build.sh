@@ -171,9 +171,9 @@ Depends: ${depends}, systemd, ca-certificates
 Provides: ${provides}
 Conflicts: php${line}-common, php${line}-cli, php${line}-fpm
 Replaces: php${line}-common, php${line}-cli, php${line}-fpm
-Homepage: https://github.com/CodingCab/php-builds
+Homepage: https://github.com/CodingCabProduction/php-builds
 Description: PHP ${version} built from the php.net source (CodingCab)
- PHP ${version} compiled from php.net's signed source tarball by the CodingCab/php-builds
+ PHP ${version} compiled from php.net's signed source tarball by the CodingCabProduction/php-builds
  workflow, installed under ${prefix} with Debian's file layout: /usr/bin/php${line},
  /usr/sbin/php-fpm${line}, ${etc}, the php${line}-fpm service.
  Extensions: ${extensions}.
@@ -185,7 +185,7 @@ echo "package: $(du -h "$root/dist/${asset}" | cut -f1) ${asset}"
 cat "$root/dist/SHA256SUMS"
 
 cat > "$root/dist/RELEASE.md" <<EOF
-PHP ${version}, built $(date -u +%Y-%m-%d) by the [build workflow](https://github.com/CodingCab/php-builds/actions) from
+PHP ${version}, built $(date -u +%Y-%m-%d) by the [build workflow](https://github.com/${GITHUB_REPOSITORY:-CodingCabProduction/php-builds}/actions) from
 [php-${version}.tar.xz](https://www.php.net/distributions/php-${version}.tar.xz) (sha256 \`${sha256}\`, as published by php.net),
 signature by ${who} (\`${signer}\`).
 
@@ -195,7 +195,7 @@ Extensions: ${extensions}; igbinary $(jq -r .extensions.igbinary "$root/versions
 
 Install on a server:
 
-    curl -fsSL -o ${asset} https://github.com/CodingCab/php-builds/releases/download/php-${version}/${asset}
+    curl -fsSL -o ${asset} https://github.com/${GITHUB_REPOSITORY:-CodingCabProduction/php-builds}/releases/download/php-${version}/${asset}
     echo "$(cut -d' ' -f1 "$root/dist/SHA256SUMS")  ${asset}" | sha256sum -c -
     sudo apt-get install -y ./${asset}
 EOF

@@ -1,0 +1,32 @@
+name: Mirror To Production
+
+# Servers install PHP from the PRODUCTION account's copy of this repository
+# (github.com/CodingCabProduction/php-builds), which builds and publishes the packages itself.
+# Every push to main here is pushed on to it (Artur, 2026-12-29: "installed from production
+# account, not from this").
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: mirror-to-production
+  cancel-in-progress: false
+
+jobs:
+  push:
+    if: github.repository_owner == 'CodingCab'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Push to production
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan github.com >> ~/.ssh/known_hosts
+          git push --no-verify git@github.com:CodingCabProduction/php-builds.git HEAD:main --force

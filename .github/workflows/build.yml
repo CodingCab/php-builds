@@ -2,6 +2,10 @@ name: Build PHP
 
 # Every day, and on request: for each line in versions.json, read the newest release from php.net
 # and, when it is not published here yet, build it from the signed source and publish it.
+#
+# Servers install from the PRODUCTION copy, github.com/CodingCabProduction/php-builds, which this
+# workflow publishes to when it runs THERE. In the development repository (CodingCab) every push
+# builds and checks every line as a test and publishes nothing; the daily schedule does nothing.
 on:
   schedule:
     - cron: '17 4 * * *'
@@ -36,7 +40,15 @@ jobs:
       - id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-        run: build/plan.sh "${{ github.event.inputs.line }}" "${{ github.event.inputs.force }}"
+        run: |
+          if [ "$GITHUB_REPOSITORY_OWNER" = CodingCabProduction ]; then
+            build/plan.sh "${{ github.event.inputs.line }}" "${{ github.event.inputs.force }}"
+          elif [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            echo "development repository: nothing is published from here, the schedule does nothing"
+            echo "matrix=[]" >> "$GITHUB_OUTPUT"; echo "any=false" >> "$GITHUB_OUTPUT"
+          else
+            build/plan.sh "${{ github.event.inputs.line }}" true
+          fi
 
   build:
     needs: plan
@@ -57,6 +69,7 @@ jobs:
         run: build/check.sh "${{ matrix.line }}" "${{ matrix.version }}" "dist/${{ matrix.asset }}"
 
       - name: Publish
+        if: github.repository_owner == 'CodingCabProduction'
         env:
           GH_TOKEN: ${{ github.token }}
         run: build/publish.sh "${{ matrix.line }}" "${{ matrix.version }}" "${{ matrix.asset }}"

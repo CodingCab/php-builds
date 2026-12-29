@@ -43,9 +43,9 @@ and anything that asks for `php8.3-fpm` is satisfied.
 
 ```bash
 L=8.3
-curl -fsSL -o LATEST "https://github.com/CodingCab/php-builds/releases/download/php-$L/LATEST"
+curl -fsSL -o LATEST "https://github.com/CodingCabProduction/php-builds/releases/download/php-$L/LATEST"
 V=$(sed -n 's/^version=//p' LATEST); A=$(sed -n 's/^asset=//p' LATEST); S=$(sed -n 's/^sha256=//p' LATEST)
-curl -fsSL -o "$A" "https://github.com/CodingCab/php-builds/releases/download/php-$V/$A"
+curl -fsSL -o "$A" "https://github.com/CodingCabProduction/php-builds/releases/download/php-$V/$A"
 echo "$S  $A" | sha256sum -c -
 sudo apt-get install -y "./$A"
 ```
