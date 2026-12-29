@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       line:
-        description: 'Only this line (8.3 or 8.4). Empty: every line in versions.json.'
+        description: 'Only this line (8.3, 8.4, 8.5 or 8.6). Empty: every line in versions.json.'
         required: false
         default: ''
       force:
