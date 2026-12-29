@@ -66,6 +66,11 @@ A published version never changes. To rebuild the same PHP version with a packag
 `revision` in `versions.json`: the next run publishes `…-2_amd64.deb` next to `…-1` and `LATEST`
 moves to it.
 
+`extensions` in `versions.json` pins the igbinary and redis tag every line is built with;
+`extensions_by_line["X.Y"]` overrides a pin for one line that needs a newer tag or commit (8.5 and
+8.6 need an igbinary newer than any release). From PHP 8.5 opcache is part of the binary, so those
+packages carry no `opcache.ini`; `php -m` still lists Zend OPcache.
+
 ## Keys
 
 `keys/*.asc` are the release managers' public keys; `keys/ALLOWED` says which fingerprint may sign

@@ -64,6 +64,9 @@ who=$(awk -v f="$signer" -v l="$line" '$1 == l && $2 == f {$1 = ""; $2 = ""; pri
 echo "signature OK: ${signer} (${who})"
 
 # ---- compile -----------------------------------------------------------------------------------
+# From PHP 8.5 opcache is part of the binary: no --enable-opcache, no opcache.so, no ini line.
+opcache_flag="--enable-opcache"
+[ "$(printf '%s\n' 8.5 "$line" | sort -V | head -1)" = 8.5 ] && opcache_flag=""
 tar -xJf php.tar.xz
 cd "php-${version}"
 ./configure \
@@ -77,19 +80,23 @@ cd "php-${version}"
   --with-mysqli=mysqlnd --with-pdo-mysql=mysqlnd --with-pdo-sqlite --with-sqlite3 \
   --enable-gd --with-jpeg --with-webp --with-freetype \
   --enable-bcmath --enable-calendar --enable-exif --enable-ftp --enable-intl --enable-mbstring \
-  --enable-opcache --enable-pcntl --enable-shmop --enable-sockets --enable-sysvmsg --enable-sysvsem \
+  $opcache_flag --enable-pcntl --enable-shmop --enable-sockets --enable-sysvmsg --enable-sysvsem \
   --enable-sysvshm \
   > "$work/configure.log"
 make -j"$(nproc)" > "$work/make.log"
 make install > "$work/install.log"
 echo "compiled: $("$prefix/bin/php" -v | head -1)"
 
-# ---- the two PECL extensions the fleet runs, from their GitHub source at the pinned tags -------
+# ---- the two PECL extensions the fleet runs, from their GitHub source at the pinned refs -------
+# versions.json .extensions holds the tag for every line; .extensions_by_line["X.Y"] overrides it
+# for a line that needs a newer tag or commit (igbinary has no release yet that builds on 8.5/8.6).
+ext_version() { jq -r --arg l "$line" ".extensions_by_line[\$l].$1 // .extensions.$1" "$root/versions.json"; }
+igbinary_version=$(ext_version igbinary)
+redis_version=$(ext_version redis)
 for ext in igbinary redis; do
-  ver=$(jq -r ".extensions.${ext}" "$root/versions.json")
   case "$ext" in
-    igbinary) url="https://github.com/igbinary/igbinary/archive/refs/tags/${ver}.tar.gz" ;;
-    redis)    url="https://github.com/phpredis/phpredis/archive/refs/tags/${ver}.tar.gz" ;;
+    igbinary) ver="$igbinary_version"; url="https://github.com/igbinary/igbinary/archive/${ver}.tar.gz" ;;
+    redis)    ver="$redis_version";    url="https://github.com/phpredis/phpredis/archive/${ver}.tar.gz" ;;
   esac
   mkdir -p "$work/$ext"
   curl -fsSL --retry 3 "$url" | tar -xz -C "$work/$ext" --strip-components=1
@@ -119,11 +126,12 @@ cp php.ini-production "$pkg$etc/fpm/php.ini"
 cp php.ini-production "$pkg$etc/cli/php.ini"
 sed -i 's/^memory_limit = .*/memory_limit = -1/' "$pkg$etc/cli/php.ini"
 
-printf '; priority=10\nzend_extension=opcache\n' > "$pkg$etc/mods-available/opcache.ini"
+opcache_so=$(find "$pkg$prefix/lib/php/extensions" -name opcache.so | head -1)
+[ -n "$opcache_so" ] && printf '; priority=10\nzend_extension=opcache\n' > "$pkg$etc/mods-available/opcache.ini"
 printf '; priority=20\nextension=igbinary\n' > "$pkg$etc/mods-available/igbinary.ini"
 printf '; priority=25\nextension=redis\n' > "$pkg$etc/mods-available/redis.ini"
 for sapi in cli fpm; do
-  ln -s ../../mods-available/opcache.ini "$pkg$etc/$sapi/conf.d/10-opcache.ini"
+  [ -n "$opcache_so" ] && ln -s ../../mods-available/opcache.ini "$pkg$etc/$sapi/conf.d/10-opcache.ini"
   ln -s ../../mods-available/igbinary.ini "$pkg$etc/$sapi/conf.d/20-igbinary.ini"
   ln -s ../../mods-available/redis.ini "$pkg$etc/$sapi/conf.d/25-redis.ini"
 done
@@ -191,7 +199,7 @@ signature by ${who} (\`${signer}\`).
 
 Package \`${asset}\` for Ubuntu 24.04 amd64. Installs under \`${prefix}\` with Debian's layout
 (\`/usr/bin/php${line}\`, \`/usr/sbin/php-fpm${line}\`, \`${etc}\`, service \`php${line}-fpm\`).
-Extensions: ${extensions}; igbinary $(jq -r .extensions.igbinary "$root/versions.json"), redis $(jq -r .extensions.redis "$root/versions.json").
+Extensions: ${extensions}; igbinary ${igbinary_version}, redis ${redis_version}.
 
 Install on a server:
 

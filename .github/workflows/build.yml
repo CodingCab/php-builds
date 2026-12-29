@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       line:
-        description: 'Only this line (8.3 or 8.4). Empty: every line in versions.json.'
+        description: 'Only this line (8.3, 8.4, 8.5 or 8.6). Empty: every line in versions.json.'
         required: false
         default: ''
       force:
@@ -20,6 +20,8 @@ on:
         type: boolean
         default: false
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
 
 permissions:
@@ -58,7 +60,9 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJson(needs.plan.outputs.matrix) }}
-    name: PHP ${{ matrix.version }}
+    # Named by the line, not the version, so a required status check ("PHP 8.3") stays valid
+    # when the next release of the line comes out.
+    name: PHP ${{ matrix.line }}
     steps:
       - uses: actions/checkout@v5
 

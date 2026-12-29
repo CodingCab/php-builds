@@ -1,8 +1,21 @@
 {
-  "lines": ["8.3", "8.4"],
+  "lines": [
+    "8.3",
+    "8.4",
+    "8.5",
+    "8.6"
+  ],
   "revision": 2,
   "extensions": {
     "igbinary": "3.2.15",
     "redis": "6.4.0"
+  },
+  "extensions_by_line": {
+    "8.5": {
+      "igbinary": "3.2.17RC1"
+    },
+    "8.6": {
+      "igbinary": "2b1f5d62e3037b07c2a46499ac32091cdb41fb40"
+    }
   }
 }
