@@ -1,0 +1,10 @@
+# The release managers whose signature a php.net tarball may carry, per line.
+# Fingerprints read from https://www.php.net/gpg-keys.php on 2026-12-29. A signature by any
+# other key fails the build, even when the key is in this folder.
+# line  fingerprint                               who
+8.3 1198C0117593497A5EC5C199286AF1F9897469DC Pierrick Charron
+8.3 AFD8691FDAEDF03BDF6E460563F15A9B715376CA Eric Mann
+8.3 C28D937575603EB4ABB725861C0779DC5C0A9DE4 Jakub Zelenka
+8.4 AFD8691FDAEDF03BDF6E460563F15A9B715376CA Eric Mann
+8.4 9D7F99A0CB8F05C8A6958D6256A97AF7600A39A6 Calvin Buckley
+8.4 0616E93D95AF471243E26761770426E17EBBB3DD Saki Takamachi

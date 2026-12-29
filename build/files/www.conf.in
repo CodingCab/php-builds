@@ -1,0 +1,16 @@
+; Default pool of PHP @LINE@ FPM (CodingCab build). Sites the panel creates get their own pool
+; file next to this one.
+[www]
+user = www-data
+group = www-data
+
+listen = /run/php/php@LINE@-fpm.sock
+listen.owner = www-data
+listen.group = www-data
+listen.mode = 0660
+
+pm = dynamic
+pm.max_children = 5
+pm.start_servers = 2
+pm.min_spare_servers = 1
+pm.max_spare_servers = 3

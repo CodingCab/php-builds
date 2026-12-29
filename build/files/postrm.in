@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload || true
+fi
+if [ "$1" = "purge" ]; then
+    rm -f /var/log/php@LINE@-fpm.log*
+    rm -rf /etc/php/@LINE@
+fi
+exit 0

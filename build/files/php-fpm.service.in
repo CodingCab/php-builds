@@ -1,0 +1,23 @@
+[Unit]
+Description=The PHP @LINE@ FastCGI Process Manager (CodingCab build)
+Documentation=https://github.com/CodingCab/php-builds
+After=network.target
+
+[Service]
+Type=notify
+Environment=PHP_INI_SCAN_DIR=/etc/php/@LINE@/fpm/conf.d
+ExecStart=/opt/php-@LINE@/sbin/php-fpm --nodaemonize --fpm-config /etc/php/@LINE@/fpm/php-fpm.conf -c /etc/php/@LINE@/fpm/php.ini
+ExecReload=/bin/kill -USR2 $MAINPID
+RuntimeDirectory=php
+RuntimeDirectoryPreserve=yes
+Restart=on-failure
+ProtectSystem=full
+PrivateDevices=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictRealtime=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_NETLINK AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+if [ "$1" = "configure" ]; then
+    update-alternatives --install /usr/bin/php php /usr/bin/php@LINE@ @PRIO@ \
+        --slave /usr/bin/phpize phpize /usr/bin/phpize@LINE@ \
+        --slave /usr/bin/php-config php-config /usr/bin/php-config@LINE@
+    mkdir -p /run/php
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload
+        systemctl enable php@LINE@-fpm.service > /dev/null 2>&1 || true
+        systemctl restart php@LINE@-fpm.service
+    fi
+fi
+exit 0

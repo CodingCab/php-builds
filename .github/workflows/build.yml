@@ -1,0 +1,62 @@
+name: Build PHP
+
+# Every day, and on request: for each line in versions.json, read the newest release from php.net
+# and, when it is not published here yet, build it from the signed source and publish it.
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+    inputs:
+      line:
+        description: 'Only this line (8.3 or 8.4). Empty: every line in versions.json.'
+        required: false
+        default: ''
+      force:
+        description: 'Build and publish again even when this version is already published.'
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-php
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      any: ${{ steps.plan.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: build/plan.sh "${{ github.event.inputs.line }}" "${{ github.event.inputs.force }}"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.any == 'true'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.plan.outputs.matrix) }}
+    name: PHP ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and package
+        run: sudo --preserve-env=GITHUB_WORKSPACE build/build.sh "${{ matrix.line }}" "${{ matrix.version }}" "${{ matrix.sha256 }}" "${{ matrix.asset }}"
+
+      - name: Install the package in a clean Ubuntu 24.04 and check it
+        run: build/check.sh "${{ matrix.line }}" "${{ matrix.version }}" "dist/${{ matrix.asset }}"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: build/publish.sh "${{ matrix.line }}" "${{ matrix.version }}" "${{ matrix.asset }}"

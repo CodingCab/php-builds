@@ -1,0 +1,6 @@
+; PHP @LINE@ FPM, CodingCab build. Pools live in pool.d/.
+[global]
+pid = /run/php/php@LINE@-fpm.pid
+error_log = /var/log/php@LINE@-fpm.log
+
+include = /etc/php/@LINE@/fpm/pool.d/*.conf
