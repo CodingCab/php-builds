@@ -25,7 +25,7 @@ got=$(php -r 'echo PHP_VERSION;')
 [ "$("php${line}" -r 'echo ini_get("memory_limit");')" = "-1" ] || bad "cli memory_limit is not -1"
 
 mods=$("php${line}" -m)
-for m in bcmath bz2 calendar Core ctype curl date dom exif FFI fileinfo filter ftp gd gettext hash iconv igbinary intl json libxml mbstring mysqli mysqlnd openssl pcntl pcre PDO pdo_mysql pdo_pgsql pdo_sqlite Phar posix random readline redis Reflection session shmop SimpleXML sockets sodium SPL sqlite3 standard sysvmsg sysvsem sysvshm tokenizer xml xmlreader xmlwriter xsl "Zend OPcache" zip zlib; do
+for m in bcmath bz2 calendar Core ctype curl date dom exif FFI fileinfo filter ftp gd gettext hash iconv igbinary intl json libxml mbstring mysqli mysqlnd openssl pcntl pcre PDO pdo_mysql pdo_sqlite Phar posix random readline redis Reflection session shmop SimpleXML sockets sodium SPL sqlite3 standard sysvmsg sysvsem sysvshm tokenizer xml xmlreader xmlwriter xsl "Zend OPcache" zip zlib; do
   grep -qix "$m" <<<"$mods" || bad "extension missing: $m"
 done
 "php${line}" -r 'exit(gd_info()["WebP Support"] && gd_info()["JPEG Support"] && gd_info()["FreeType Support"] ? 0 : 1);' || bad "gd lacks webp, jpeg or freetype"

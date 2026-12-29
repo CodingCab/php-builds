@@ -37,7 +37,7 @@ apt-get install -y -qq --no-install-recommends \
   build-essential autoconf bison re2c pkg-config gnupg curl xz-utils ca-certificates dpkg-dev jq \
   libxml2-dev libsqlite3-dev libcurl4-openssl-dev libssl-dev libonig-dev libzip-dev libpng-dev \
   libjpeg-dev libwebp-dev libfreetype-dev libicu-dev libreadline-dev libsodium-dev libxslt1-dev \
-  libffi-dev libpq-dev zlib1g-dev libbz2-dev libsystemd-dev libargon2-dev libpcre2-dev >/dev/null
+  libffi-dev zlib1g-dev libbz2-dev libsystemd-dev libargon2-dev libpcre2-dev >/dev/null
 
 # ---- the source: php.net's tarball, its sha256 (from php.net's release feed), its signature ----
 cd "$work"
@@ -74,7 +74,7 @@ cd "php-${version}"
   --enable-fpm --with-fpm-user=www-data --with-fpm-group=www-data --with-fpm-systemd \
   --with-openssl --with-zlib --with-bz2 --with-curl --with-sodium --with-readline --with-libxml \
   --with-xsl --with-zip --with-ffi --with-gettext --with-password-argon2 --with-external-pcre \
-  --with-mysqli=mysqlnd --with-pdo-mysql=mysqlnd --with-pdo-pgsql --with-pdo-sqlite --with-sqlite3 \
+  --with-mysqli=mysqlnd --with-pdo-mysql=mysqlnd --with-pdo-sqlite --with-sqlite3 \
   --enable-gd --with-jpeg --with-webp --with-freetype \
   --enable-bcmath --enable-calendar --enable-exif --enable-ftp --enable-intl --enable-mbstring \
   --enable-opcache --enable-pcntl --enable-shmop --enable-sockets --enable-sysvmsg --enable-sysvsem \
@@ -155,7 +155,7 @@ depends=$(cd "$work/shlibs" && dpkg-shlibdeps -O "${elfs[@]}" | sed -n 's/^shlib
 [ -n "$depends" ] || { echo "dpkg-shlibdeps found no dependencies; something is wrong" >&2; exit 1; }
 echo "depends: ${depends}"
 
-extensions="bcmath calendar ctype curl dom exif ffi fileinfo ftp gd gettext iconv igbinary intl mbstring mysql mysqli opcache pcntl pdo pgsql phar posix readline redis shmop simplexml sockets sodium sqlite3 sysvmsg sysvsem sysvshm tokenizer xml xmlreader xmlwriter xsl zip bz2"
+extensions="bcmath calendar ctype curl dom exif ffi fileinfo ftp gd gettext iconv igbinary intl mbstring mysql mysqli opcache pcntl pdo phar posix readline redis shmop simplexml sockets sodium sqlite3 sysvmsg sysvsem sysvshm tokenizer xml xmlreader xmlwriter xsl zip bz2"
 provides="php${line}, php${line}-cli, php${line}-fpm, php${line}-common"
 for e in $extensions; do provides="${provides}, php${line}-${e}"; done
 

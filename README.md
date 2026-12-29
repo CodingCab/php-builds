@@ -32,7 +32,7 @@ PHP under `/opt/php-X.Y`, laid out like Debian's packages so nothing else has to
 | `phpX.Y-fpm.service` | Type=notify, the same hardening as Debian's unit |
 
 Extensions: bcmath bz2 calendar ctype curl dom exif ffi fileinfo ftp gd (jpeg, webp, freetype)
-gettext iconv igbinary intl mbstring mysqli mysqlnd opcache openssl pcntl pdo_mysql pdo_pgsql
+gettext iconv igbinary intl mbstring mysqli mysqlnd opcache openssl pcntl pdo_mysql
 pdo_sqlite phar posix readline redis session shmop simplexml sockets sodium sqlite3 sysvmsg sysvsem
 sysvshm tokenizer xml xmlreader xmlwriter xsl zip zlib, argon2id passwords.
 
