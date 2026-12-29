@@ -153,6 +153,7 @@ elfs=("$pkg$prefix/bin/php" "$pkg$prefix/sbin/php-fpm")
 while IFS= read -r so; do elfs+=("$so"); done < <(find "$pkg$prefix/lib/php/extensions" -name '*.so')
 depends=$(cd "$work/shlibs" && dpkg-shlibdeps -O "${elfs[@]}" | sed -n 's/^shlibs:Depends=//p')
 [ -n "$depends" ] || { echo "dpkg-shlibdeps found no dependencies; something is wrong" >&2; exit 1; }
+echo "depends: ${depends}"
 
 extensions="bcmath calendar ctype curl dom exif ffi fileinfo ftp gd gettext iconv igbinary intl mbstring mysql mysqli opcache pcntl pdo pgsql phar posix readline redis shmop simplexml sockets sodium sqlite3 sysvmsg sysvsem sysvshm tokenizer xml xmlreader xmlwriter xsl zip bz2"
 provides="php${line}, php${line}-cli, php${line}-fpm, php${line}-common"
@@ -198,4 +199,6 @@ Install on a server:
     echo "$(cut -d' ' -f1 "$root/dist/SHA256SUMS")  ${asset}" | sha256sum -c -
     sudo apt-get install -y ./${asset}
 EOF
+# The builder runs as root; whoever called it (the workflow's runner user) publishes from dist/.
+[ -z "${SUDO_UID:-}" ] || chown -R "${SUDO_UID}:${SUDO_GID:-$SUDO_UID}" "$root/dist"
 echo "== done"

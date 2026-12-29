@@ -11,7 +11,11 @@ bad() { echo "FAIL: $*"; fail=1; }
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq --no-install-recommends "$deb" libfcgi-bin > /dev/null || { echo "FAIL: apt could not install $deb"; exit 1; }
+if ! apt-get install -y -qq --no-install-recommends "$deb" libfcgi-bin > /tmp/apt-install.log 2>&1; then
+  cat /tmp/apt-install.log
+  echo "--- the package asks for:"; dpkg-deb -f "$deb" Depends
+  echo "FAIL: apt could not install $deb"; exit 1
+fi
 
 got=$("php${line}" -r 'echo PHP_VERSION;')
 [ "$got" = "$version" ] || bad "php${line} reports ${got}, wanted ${version}"
