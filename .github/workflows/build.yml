@@ -36,7 +36,7 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
       any: ${{ steps.plan.outputs.any }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: plan
         env:
           GH_TOKEN: ${{ github.token }}
@@ -60,7 +60,7 @@ jobs:
         include: ${{ fromJson(needs.plan.outputs.matrix) }}
     name: PHP ${{ matrix.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Build and package
         run: sudo --preserve-env=GITHUB_WORKSPACE build/build.sh "${{ matrix.line }}" "${{ matrix.version }}" "${{ matrix.sha256 }}" "${{ matrix.asset }}"
